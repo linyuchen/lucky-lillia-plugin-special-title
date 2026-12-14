@@ -268,6 +268,28 @@ describe('special-title plugin', () => {
     expect(bot.setGroupMemberSpecialTitle).toHaveBeenCalledTimes(2)
   })
 
+  it('supports custom and silent cooldown replies', async () => {
+    vi.useFakeTimers()
+    vi.setSystemTime(new Date('2026-12-06T12:00:00Z'))
+    await app.ctx.plugin(plugin, {
+      cooldown: 10,
+      replies: { cooldown: '{at} 歇一歇，等 {remain} 秒再改「{title}」' },
+    })
+    const bot = createNativeNTQQBot()
+
+    expect(await bot.receive('头衔 摸鱼王', { guildId: '518662028', userId: '200002' })).toEqual([])
+    vi.advanceTimersByTime(3_000)
+    expect(await bot.receive('头衔 新头衔', { guildId: '518662028', userId: '200002' }))
+      .toEqual(['<at id="200002"/> 歇一歇，等 7 秒再改「新头衔」'])
+    expect(bot.setGroupMemberSpecialTitle).toHaveBeenCalledTimes(1)
+
+    await app.ctx.registry.delete(plugin)
+    await app.ctx.plugin(plugin, { cooldown: 10, replies: { cooldown: '' } })
+    expect(await bot.receive('头衔 摸鱼王', { guildId: '518662028', userId: '200003' })).toEqual([])
+    expect(await bot.receive('头衔 再改一次', { guildId: '518662028', userId: '200003' })).toEqual([])
+    expect(bot.setGroupMemberSpecialTitle).toHaveBeenCalledTimes(2)
+  })
+
   it('reports NTQQ API errors and invalidates cached owner role on failure', async () => {
     await app.ctx.plugin(plugin, {})
     const bot = createNativeNTQQBot({ errorCode: 1007, errorMsg: 'no permission' })
@@ -295,6 +317,7 @@ describe('special-title plugin', () => {
         clear: '已清除你的群头衔。',
         blocked: '头衔包含屏蔽词，无法设置。',
         tooLong: '头衔过长，最多 {maxBytes} 字节（约 6 个汉字）。',
+        cooldown: '头衔设置过于频繁，请在 {remain} 秒后再试。',
         notOwner: '',
         fail: '设置头衔失败：{error}',
       },

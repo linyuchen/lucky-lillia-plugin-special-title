@@ -99,7 +99,9 @@ export function apply(ctx: Context, config: Config): void {
         const elapsed = last !== undefined ? Date.now() - last : Infinity
         if (elapsed < cooldownMs) {
           const remain = Math.ceil((cooldownMs - elapsed) / 1000)
-          return h.text(`头衔设置过于频繁，请在 ${remain} 秒后再试。`)
+          const reply = renderReply(config.replies.cooldown, userId, { title, remain })
+          if (reply.length) return reply
+          return
         }
       }
 

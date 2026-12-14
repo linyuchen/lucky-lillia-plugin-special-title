@@ -7,6 +7,7 @@ export interface ReplyTemplates {
   clear: string
   blocked: string
   tooLong: string
+  cooldown: string
   notOwner: string
   fail: string
 }
@@ -51,10 +52,12 @@ export const Config: Schema<Config> = Schema.intersect([
         .description('命中屏蔽词'),
       tooLong: Schema.string().default('头衔过长，最多 {maxBytes} 字节（约 6 个汉字）。')
         .description('超出长度限制'),
+      cooldown: Schema.string().default('头衔设置过于频繁，请在 {remain} 秒后再试。')
+        .description('触发冷却限制（留空不回复）'),
       notOwner: Schema.string().default('')
         .description('机器人不是本群群主（留空则静默忽略，避免在非群主群里打扰）'),
       fail: Schema.string().default('设置头衔失败：{error}')
         .description('调用 NTQQ 接口失败'),
-    }).description('回复文案，留空则不发送对应提示。支持占位符：{title} 头衔内容，{at} 艾特申请人，{maxBytes} 最大字节数，{error} 错误原因'),
+    }).description('回复文案，留空则不发送对应提示。支持占位符：{title} 头衔内容，{at} 艾特申请人，{maxBytes} 最大字节数，{remain} 冷却剩余秒数，{error} 错误原因'),
   }).description('回复提示'),
 ])

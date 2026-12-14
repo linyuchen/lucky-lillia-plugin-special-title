@@ -1,6 +1,6 @@
 {
   "name": "@luckylillia-dev/plugin-special-title",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "群成员自助设置专属群头衔，仅限 NTQQ 协议且机器人须为群主，支持屏蔽词过滤",
   "author": "linyuchen",
   "license": "MIT",
